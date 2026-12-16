@@ -1,0 +1,2 @@
+# Solo la libreria che serve a tieni_sveglia.py (workflow «Antifreeze»).
+playwright>=1.45
