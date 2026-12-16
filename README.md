@@ -209,11 +209,12 @@ Dopo un aggiornamento che cambia più file, Streamlit può ricaricare solo `app.
 
 ### Antifreeze: l'app sempre sveglia
 
-Streamlit Community Cloud mette in ibernazione le app che nessuno apre per un po'. Chi la apre dopo, anche dentro la scheda «Petrolio» di FuelMode, trova la pagina «This app has gone to sleep» e deve aspettare che riparta. Per evitarlo, il workflow **Antifreeze** (`.github/workflows/antifreeze.yml`) apre l'app ogni 6 ore con lo script `tieni_sveglia.py`.
+Streamlit Community Cloud mette in ibernazione le app che nessuno apre per un po'. Chi la apre dopo, anche dentro la scheda «Petrolio» di FuelMode, trova la pagina «This app has gone to sleep» e deve aspettare che riparta. Per evitarlo, il workflow **Antifreeze** (`.github/workflows/antifreeze.yml`) apre l'app ogni ora con lo script `tieni_sveglia.py`.
 
 - Lo script usa un browser vero (Chromium con Playwright), perché una semplice richiesta all'indirizzo non conta come visita: serve una sessione di Streamlit.
 - Se l'app dorme già, preme il bottone «Yes, get this app back up!» e aspetta che riparta.
 - Se dopo 3 minuti l'app non si è caricata, il workflow fallisce e GitHub manda la solita email di errore.
+- Parte ogni ora, e non ogni 6 ore, perché GitHub ritarda o salta molte esecuzioni programmate: in refillo, con «ogni 6 ore», partiva meno di 2 volte al giorno e trovava quasi sempre l'app già addormentata.
 - Si può lanciare anche a mano da **Actions → Antifreeze → Run workflow**, eventualmente con un altro indirizzo.
 
 GitHub sospende i workflow programmati di un repository senza aggiornamenti da 60 giorni e lo segnala per email: basta riattivarlo da **Actions → Antifreeze → Enable workflow**.
@@ -367,7 +368,7 @@ Se una modifica al modello cambia i risultati di proposito, `test_regressione.py
 | `supabase/brent_score.sql` | Crea la tabella `brent_score` e la regola di lettura pubblica. |
 | `.github/workflows/esporta-score.yml` | Esegue l'esportazione ogni giorno di borsa e su richiesta. |
 | `tieni_sveglia.py` | Antifreeze: apre l'app su Streamlit Cloud con un browser vero, e la risveglia se dorme. |
-| `.github/workflows/antifreeze.yml` | Esegue `tieni_sveglia.py` ogni 6 ore e su richiesta. |
+| `.github/workflows/antifreeze.yml` | Esegue `tieni_sveglia.py` ogni ora e su richiesta. |
 | `requirements.txt` | Le librerie Python dell'app. |
 | `requirements-export.txt` | Le librerie che servono solo allo script di esportazione (senza Streamlit). |
 | `requirements-antifreeze.txt` | La libreria che serve solo a `tieni_sveglia.py` (Playwright). |

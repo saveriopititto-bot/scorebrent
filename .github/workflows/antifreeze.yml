@@ -1,9 +1,10 @@
 name: Antifreeze
 
-# Apre l'app su Streamlit Cloud ogni 6 ore, così non va in ibernazione per inattività.
+# Apre l'app su Streamlit Cloud ogni ora, così non va in ibernazione per inattività. Ogni ora e non ogni 6 ore
+# perché GitHub ritarda o salta molte esecuzioni programmate (in refillo, con «ogni 6 ore», meno di 2 al giorno).
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       url:
