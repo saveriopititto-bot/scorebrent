@@ -207,6 +207,26 @@ L'app si pubblica scegliendo questo repository, il branch `main` e il file `app.
 
 Dopo un aggiornamento che cambia più file, Streamlit può ricaricare solo `app.py` e tenere in memoria la versione vecchia dei pacchetti `brent` e `interfaccia`. Ne nasce un errore come `got an unexpected keyword argument`. In quel caso basta riavviare l'app: **Manage app → ⋮ → Reboot app**.
 
+### Antifreeze: l'app sempre sveglia
+
+Streamlit Community Cloud mette in ibernazione le app che nessuno apre per un po'. Chi la apre dopo, anche dentro la scheda «Petrolio» di FuelMode, trova la pagina «This app has gone to sleep» e deve aspettare che riparta. Per evitarlo, il workflow **Antifreeze** (`.github/workflows/antifreeze.yml`) apre l'app ogni 6 ore con lo script `tieni_sveglia.py`.
+
+- Lo script usa un browser vero (Chromium con Playwright), perché una semplice richiesta all'indirizzo non conta come visita: serve una sessione di Streamlit.
+- Se l'app dorme già, preme il bottone «Yes, get this app back up!» e aspetta che riparta.
+- Se dopo 3 minuti l'app non si è caricata, il workflow fallisce e GitHub manda la solita email di errore.
+- Si può lanciare anche a mano da **Actions → Antifreeze → Run workflow**, eventualmente con un altro indirizzo.
+
+GitHub sospende i workflow programmati di un repository senza aggiornamenti da 60 giorni e lo segnala per email: basta riattivarlo da **Actions → Antifreeze → Enable workflow**.
+
+Per provarlo sul proprio computer:
+
+```bash
+pip install -r requirements-antifreeze.txt
+python -m playwright install chromium
+python tieni_sveglia.py                                  # https://scorebrent.streamlit.app/
+python tieni_sveglia.py --url http://localhost:8501/     # l'app avviata in locale
+```
+
 ## Esportazione in Supabase (per FuelMode)
 
 Ogni giorno lo score di rifornimento viene scritto nella tabella `brent_score` di Supabase, una riga per giorno di borsa, così FuelMode può leggerlo. Lo fa lo script `esporta_score.py`, che usa gli stessi dati e lo stesso calcolo dell'app (`brent.fonti` e `brent.score.ScoreRifornimento`). Con α = 1 e θ = 1 il valore in Supabase è identico a quello della scheda «Score rifornimento».
@@ -346,8 +366,11 @@ Se una modifica al modello cambia i risultati di proposito, `test_regressione.py
 | `cpk_levy_nn.py` | Riga di comando per Cp e Cpk dello score e la loro previsione con la rete neurale. |
 | `supabase/brent_score.sql` | Crea la tabella `brent_score` e la regola di lettura pubblica. |
 | `.github/workflows/esporta-score.yml` | Esegue l'esportazione ogni giorno di borsa e su richiesta. |
+| `tieni_sveglia.py` | Antifreeze: apre l'app su Streamlit Cloud con un browser vero, e la risveglia se dorme. |
+| `.github/workflows/antifreeze.yml` | Esegue `tieni_sveglia.py` ogni 6 ore e su richiesta. |
 | `requirements.txt` | Le librerie Python dell'app. |
 | `requirements-export.txt` | Le librerie che servono solo allo script di esportazione (senza Streamlit). |
+| `requirements-antifreeze.txt` | La libreria che serve solo a `tieni_sveglia.py` (Playwright). |
 | `requirements-dev.txt` | Le librerie per i test automatici (quelle dell'app più pytest). |
 | `tests/` | I test automatici (vedi «Test automatici»). |
 | `pytest.ini` | Configurazione di pytest. |
