@@ -54,7 +54,7 @@ def nessun_errore(at):
 
 def test_ogni_scheda_sta_in_una_sezione():
     assert sorted(s.__name__ for s in SCHEDE) == sorted({s.__name__ for sez in SEZIONI for s in sez.schede})
-    assert len(SCHEDE) == 11 and [s.nome for s in SEZIONI] == ["Rifornimento", "Mercato", "Modelli"]
+    assert len(SCHEDE) == 12 and [s.nome for s in SEZIONI] == ["Rifornimento", "Mercato", "Modelli"]
 
 
 def test_menu_si_apre_su_rifornimento(rete):
@@ -71,7 +71,8 @@ def test_menu_si_apre_su_rifornimento(rete):
 def test_ogni_scheda_si_apre(rete):
     """Tutte le schede, una alla volta, senza errori; ognuna mostra le sue metriche."""
     attese = {"Prossimi 5 giorni": "Oscillazione attesa", "Pompa (Italia)": "Benzina", "Prezzo": "Brent in euro",
-              "Andamento": "Valore più recente", "Meteo": "Media degli ultimi 30 giorni",
+              "Andamento": "Valore più recente", "Z-score": "Percentile storico",
+              "Meteo": "Media degli ultimi 30 giorni",
               "Geopolitica": "Minacce / atti (30 giorni)", "Oscillazione attesa": "Movimento probabile in 5 giorni",
               "Capacità dello score": "Cpk ultimi 5 giorni"}
     for sezione in SEZIONI:
@@ -222,3 +223,13 @@ def test_capacita_con_limiti_fissi(rete):
     nessun_errore(at)
     assert any("I limiti restano ±1" in c for c in valori(at, "caption"))
     assert any("**−1 e +1**" in m for m in valori(at, "markdown"))
+
+
+def test_zscore_cambia_finestra(rete):
+    at = avvia(sezione="Mercato", scheda="Z-score")
+    nessun_errore(at)
+    assert "Media a 20 giorni" in etichette(at) and len(at.dataframe) == 1
+    at.segmented_control(key="zscore-finestra").set_value("120 giorni")
+    at.run()
+    nessun_errore(at)
+    assert "Media a 120 giorni" in etichette(at)

@@ -6,6 +6,7 @@ Moduli
 - fonti: download di prezzi (Yahoo Finance), temperature (Open-Meteo), rischio geopolitico (GPR) e prezzi alla pompa.
 - mercato: prezzi del Brent in euro, raggruppamento per giorno o settimana e serie dell'analisi (x, y, m, o, g).
 - cammino: variazioni fra periodi, riepiloghi e area di Lévy.
+- zscore: z-score del prezzo rispetto alla media mobile e verifica dopo ogni fascia.
 - meteo: temperatura rispetto al normale stagionale.
 - modelli: standardizzazione, regressione logistica e ridge, prova a finestre scorrevoli, punteggi.
 - rialzo: previsione del rialzo (classificazione) e sua prova.

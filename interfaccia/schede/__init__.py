@@ -15,6 +15,7 @@ from .prezzo import SchedaPrezzo
 from .prossimi import SchedaProssimi
 from .prova import SchedaProva
 from .score import SchedaScore
+from .zscore import SchedaZScore
 
 
 @dataclass(frozen=True)
@@ -27,10 +28,11 @@ class Sezione:
 
 SEZIONI: tuple[Sezione, ...] = (
     Sezione("Rifornimento", (SchedaScore, SchedaProssimi, SchedaPompa)),
-    Sezione("Mercato", (SchedaPrezzo, SchedaAndamento, SchedaMeteo, SchedaGeopolitica)),
+    Sezione("Mercato", (SchedaPrezzo, SchedaAndamento, SchedaZScore, SchedaMeteo, SchedaGeopolitica)),
     Sezione("Modelli", (SchedaProva, SchedaOscillazione, SchedaCapacita, SchedaFormule)),
 )
 SCHEDE: tuple[type[Scheda], ...] = tuple(s for sezione in SEZIONI for s in sezione.schede)
 
 __all__ = ["SCHEDE", "SEZIONI", "Scheda", "SchedaAndamento", "SchedaCapacita", "SchedaFormule", "SchedaGeopolitica", "SchedaMeteo",
-           "SchedaOscillazione", "SchedaPompa", "SchedaPrezzo", "SchedaProssimi", "SchedaProva", "SchedaScore", "Sezione"]
+           "SchedaOscillazione", "SchedaPompa", "SchedaPrezzo", "SchedaProssimi", "SchedaProva", "SchedaScore", "SchedaZScore",
+           "Sezione"]

@@ -9,7 +9,7 @@ Il menù in alto ha, sulla stessa riga, i tre bottoni delle sezioni (blu scuro q
 | Sezione | Schede | A cosa serve |
 |---|---|---|
 | **Rifornimento** | Score rifornimento, Prossimi 5 giorni, Pompa (Italia) | Decidere quando fare il pieno. È la sezione che si apre per prima. |
-| **Mercato** | Prezzo, Andamento, Meteo, Geopolitica | Guardare il Brent e i dati che possono muoverlo. |
+| **Mercato** | Prezzo, Andamento, Z-score, Meteo, Geopolitica | Guardare il Brent e i dati che possono muoverlo. |
 | **Modelli** | Prova di previsione, Oscillazione attesa, Capacità dello score, Formule | Capire quanto sono affidabili le previsioni e come sono calcolate. |
 
 1. **Score rifornimento**: l'indicazione di oggi (+1 rifornisci, 0 neutro, −1 aspetta). In fondo alla scheda c'è la verifica con i prezzi veri alla pompa, che dice se seguirlo ha fatto risparmiare.
@@ -26,7 +26,7 @@ A piè di pagina, sotto ogni scheda, c'è il colofon **sCore lab** con versione 
 
 ## Cosa mostra
 
-L'app ha undici schede, divise nelle tre sezioni del menù.
+L'app ha dodici schede, divise nelle tre sezioni del menù.
 
 ### Rifornimento
 
@@ -54,6 +54,11 @@ L'app ha undici schede, divise nelle tre sezioni del menù.
   - quanto è stato lineare l'andamento;
   - forza della variazione recente rispetto all'oscillazione normale;
   - un indice che dice se si muove prima il prezzo o l'agitazione del mercato (l'«area di Lévy»).
+- **Z-score**: di quante deviazioni standard il prezzo in euro è lontano dalla sua media mobile, z = (P − media) / deviazione standard.
+  - La finestra si sceglie nella scheda: 20, 60, 120 o 250 giorni di borsa.
+  - Z-score di oggi, media e deviazione standard della finestra, e percentile dello z di oggi su tutto lo storico.
+  - Grafico dello z-score con le linee a 0, ±1 e ±2 (punti colorati per fascia) e grafico del prezzo con la media mobile.
+  - Una tabella mostra cosa ha fatto il Brent nei 5 giorni dopo ogni fascia di z (sotto −2, da −2 a −1, da −1 a +1, da +1 a +2, sopra +2), per capire se il prezzo tende a tornare verso la media.
 - **Meteo**: quanto fa più caldo o più freddo del normale in Europa, con il grafico accanto a quello del prezzo.
   - La temperatura è la media giornaliera di Berlino, Parigi, Londra, Milano e Madrid.
   - Il «normale» è la media dello stesso periodo dell'anno su tutti gli anni disponibili.
@@ -325,6 +330,7 @@ Ci vuole circa un minuto. GitHub li esegue da solo (workflow «Test», `.github/
 
 | File | Cosa controlla |
 |---|---|
+| `test_zscore.py` | Z-score: valore a mano, niente z con prezzo fermo, invarianza per scala e traslazione, percentile, fasce della verifica che coprono tutti i giorni. |
 | `test_cammino.py` | Variazioni, riepiloghi e linearità; area di Lévy: quadrato di area 1, invarianza per traslazione, cambio di segno, zero se un canale dipende linearmente dall'altro, segno positivo quando il prezzo anticipa. |
 | `test_mercato_meteo.py` | Prezzo in euro e cambio, settimane che finiscono il venerdì, OVX diviso per √252, temperatura rispetto al normale (anche negli anni bisestili). |
 | `test_modelli.py` | Standardizzazione, regressione logistica e ridge, correzione lognormale, finestre scorrevoli che non usano il futuro, AUC, Brier e anni vinti. |
@@ -332,7 +338,7 @@ Ci vuole circa un minuto. GitHub li esegue da solo (workflow «Test», `.github/
 | `test_score_pompa.py` | Formula dello score, stabilità, soglie (±θ incluse), storico e verifica; ritardo della pompa e risparmio per pieno. |
 | `test_fonti.py` | Le fonti dati: righe impossibili scartate, almeno 3 città per la temperatura, solo prezzi italiani. |
 | `test_esporta.py` | Righe per Supabase, invio a blocchi da 500, errori dell'API, riga di comando, e che il modello si importi senza Streamlit. |
-| `test_app.py` | L'app intera con il simulatore di Streamlit: il menù e le tre sezioni, settimana per settimana, la prova della rete nella scheda «Capacità dello score», la pagina per FuelMode, dati esterni spenti o irraggiungibili, Yahoo irraggiungibile, un errore che resta nella sua scheda. |
+| `test_app.py` | L'app intera con il simulatore di Streamlit: il menù e le tre sezioni, settimana per settimana, la prova della rete nella scheda «Capacità dello score», la finestra della scheda «Z-score», la pagina per FuelMode, dati esterni spenti o irraggiungibili, Yahoo irraggiungibile, un errore che resta nella sua scheda. |
 | `test_capacita.py` | Cp e Cpk, area di Lévy uguale alla formula originale, finestre mobili, back propagation uguale al gradiente numerico, prova che non usa il futuro, riferimento «domani come oggi», area di una passeggiata casuale e riga di comando. |
 | `test_regressione.py` | Lo score di ogni giorno (quello che va in Supabase) e le tabelle delle due prove devono restare uguali ai valori salvati in `tests/riferimenti/`. |
 
@@ -346,6 +352,7 @@ Se una modifica al modello cambia i risultati di proposito, `test_regressione.py
 | `brent/` | Il modello matematico, a classi e senza Streamlit: lo usano sia l'app sia lo script di esportazione. |
 | `brent/fonti.py` | Download dei dati: `FonteYahoo` (Brent, cambio, OVX), `FonteMeteo` (Open-Meteo), `FonteGpr` (rischio geopolitico), `FontePompa` (prezzi alla pompa). |
 | `brent/mercato.py` | `PrezziBrent` (prezzi in euro, raggruppati per giorno o settimana), `Frequenza`, `Ovx` (volatilità per periodo) e `SerieAnalisi` (le serie x, y, m, o, g allineate). |
+| `brent/zscore.py` | `ZScore` (z-score su media mobile, percentile nello storico, verifica dei 5 giorni dopo ogni fascia). |
 | `brent/cammino.py` | `Percorso` e `Riepilogo` (variazioni fra periodi, riepiloghi e linearità), `CamminoPiano` (area di Lévy, anche su finestra mobile). |
 | `brent/meteo.py` | `AnomaliaStagionale`: temperatura rispetto al normale. |
 | `brent/modelli.py` | I mattoni dei modelli: `InsiemiPredittori`, `Standardizzatore`, `RegressioneLogistica`, `RegressioneRidge`, `FinestreScorrevoli` (prova senza usare il futuro), `Punteggi` (Brier, AUC, anni vinti, residui e outliers) e `grafico_outliers`. |
@@ -362,7 +369,7 @@ Se una modifica al modello cambia i risultati di proposito, `test_regressione.py
 | `interfaccia/contesto.py` | `Contesto`: impostazioni, dati scaricati al primo uso (`DatoFacoltativo` per quelli che possono mancare) e calcoli condivisi dalle schede, come lo score. |
 | `interfaccia/grafici.py` | `Grafici`: i grafici nel tempo con le date in formato italiano. |
 | `interfaccia/stile.py` | `Palette` e `Stile`: lo stile di FuelMode, CSS globale, colofon e colori, usati anche per gli esiti dello score (verde +1, arancione 0, rosso −1). |
-| `interfaccia/schede/` | Una classe per scheda, tutte figlie di `Scheda` (`base.py`): `SchedaPrezzo`, `SchedaScore`, `SchedaProssimi`, `SchedaPompa`, `SchedaAndamento`, `SchedaMeteo`, `SchedaGeopolitica`, `SchedaProva`, `SchedaOscillazione`, `SchedaCapacita`, `SchedaFormule`. Le sezioni del menù e l'ordine delle schede sono in `schede/__init__.py` (`SEZIONI`). Se una scheda va in errore, l'errore resta dentro la scheda e le altre si vedono lo stesso. |
+| `interfaccia/schede/` | Una classe per scheda, tutte figlie di `Scheda` (`base.py`): `SchedaPrezzo`, `SchedaScore`, `SchedaProssimi`, `SchedaPompa`, `SchedaAndamento`, `SchedaZScore`, `SchedaMeteo`, `SchedaGeopolitica`, `SchedaProva`, `SchedaOscillazione`, `SchedaCapacita`, `SchedaFormule`. Le sezioni del menù e l'ordine delle schede sono in `schede/__init__.py` (`SEZIONI`). Se una scheda va in errore, l'errore resta dentro la scheda e le altre si vedono lo stesso. |
 | `esporta_score.py` | `EsportazioneScore` calcola lo score e prepara le righe, `ClienteSupabase` le scrive nella tabella `brent_score` di Supabase. |
 | `cpk_levy_nn.py` | Riga di comando per Cp e Cpk dello score e la loro previsione con la rete neurale. |
 | `supabase/brent_score.sql` | Crea la tabella `brent_score` e la regola di lettura pubblica. |
